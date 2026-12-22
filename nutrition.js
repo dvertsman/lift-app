@@ -20,7 +20,7 @@ const PF = {
   whey:    {n: 'CBUM Itholate whey isolate', per: {k: 333, p: 75.8, c: 6.1, f: 0}, unit: {l: 'scoop', g: 33}, cat: 'Supplements', pkg: {l: 'tub, 25 scoops', g: 825}, note: 'Typical flavor label: 1 scoop = 110 kcal, 25 g protein. Flavors differ by 10–40 kcal; scan your tub to log your exact label.', grp: 'powder'},
   oats:    {n: 'Old-fashioned oats (dry)', usda: 173904, per: {k: 379, p: 13.2, c: 67.7, f: 6.52}, unit: {l: 'cup dry', g: 81}, cat: 'Carbs & grains', pkg: {l: '42 oz canister', g: 1190}, grp: 'cereal'},
   cheerios:{n: 'Cheerios', usda: 173884, per: {k: 372, p: 12.4, c: 73.2, f: 6.6}, unit: {l: 'cup', g: 28}, cat: 'Carbs & grains', pkg: {l: 'family-size box, ~18 oz', g: 510}, grp: 'cereal'},
-  cor:     {n: 'Cream of rice (dry)', usda: 173900, per: {k: 370, p: 6.3, c: 82.4, f: 0.5}, unit: {l: '¼ cup dry', g: 45}, cat: 'Carbs & grains', pkg: {l: '28 oz box', g: 794}, note: 'Using RAW Nutrition Chocolate Cake Creamy Rice? Scan the tub once and log that label instead.', grp: 'cereal'},
+  cor:     {n: 'Cream of rice (dry)', usda: 173900, per: {k: 370, p: 6.3, c: 82.4, f: 0.5}, unit: {l: 'cup dry', g: 180}, cat: 'Carbs & grains', pkg: {l: '28 oz box', g: 794}, note: 'Using RAW Nutrition Chocolate Cake Creamy Rice? Scan the tub once and log that label instead.', grp: 'cereal'},
   bagel:   {n: 'Plain bagel', usda: 174899, per: {k: 264, p: 10.6, c: 52.4, f: 1.32}, unit: {l: 'bagel', g: 105}, cat: 'Carbs & grains', pkg: {l: '6-pack', g: 630}, grp: 'bread'},
   bread:   {n: 'White bread', usda: 174924, per: {k: 266, p: 8.85, c: 49.4, f: 3.33}, unit: {l: 'slice', g: 27}, cat: 'Carbs & grains', pkg: {l: '20 oz loaf', g: 567}, grp: 'bread'},
   emuffin: {n: 'English muffin', usda: 174994, per: {k: 227, p: 8.87, c: 44.2, f: 1.69}, unit: {l: 'muffin', g: 57}, cat: 'Carbs & grains', pkg: {l: '6-pack', g: 342}, grp: 'bread'},
@@ -55,6 +55,8 @@ const PF = {
   pb:      {n: 'Peanut butter', usda: 172470, per: {k: 598, p: 22.2, c: 22.3, f: 51.4}, unit: {l: 'tbsp', g: 16}, cat: 'Snacks & misc', pkg: {l: '16 oz jar', g: 454}, grp: 'fat'},
   oil:     {n: 'Olive oil', usda: 171413, per: {k: 884, p: 0, c: 0, f: 100}, unit: {l: 'tsp', g: 4.5}, cat: 'Snacks & misc', pkg: {l: '17 oz bottle', g: 460}, grp: 'fat'},
   bbq:     {n: 'BBQ sauce', usda: 174523, per: {k: 172, p: 0.82, c: 40.8, f: 0.63}, unit: {l: 'tbsp', g: 17}, cat: 'Snacks & misc', pkg: {l: '18 oz bottle', g: 510}, grp: 'sauce'},
+  avo:     {n: 'Avocado', usda: 171705, per: {k: 160, p: 2, c: 8.53, f: 14.66}, unit: {l: 'avocado', g: 136}, cat: 'Fruits & vegetables', pkg: {l: 'avocado', g: 136}, grp: 'fat'},
+  apple:   {n: 'Apples', usda: 171688, per: {k: 52, p: 0.26, c: 13.8, f: 0.17}, unit: {l: 'medium apple', g: 182}, cat: 'Fruits & vegetables', pkg: {l: '3 lb bag (~7 apples)', g: 1361}, grp: 'fruit'},
   salsa:   {n: 'Salsa', usda: 174524, per: {k: 29, p: 1.52, c: 6.64, f: 0.17}, unit: {l: 'tbsp', g: 16}, cat: 'Snacks & misc', pkg: {l: '16 oz jar', g: 454}, grp: 'sauce'},
 };
 // Which macro to hold steady when swapping one ingredient for another in the same group
@@ -62,49 +64,25 @@ const SWAP_BY = {cereal: 'c', bread: 'c', starch: 'c', snackcarb: 'c', fruit: 'c
 
 const SLOTS = [
   {id: 'B', name: 'Breakfast', log: 'breakfast'},
-  {id: 'S', name: 'Mid-morning snack', log: 'snacks'},
   {id: 'L', name: 'Lunch', log: 'lunch'},
-  {id: 'P', name: 'Pre-workout', log: 'pre'},
-  {id: 'W', name: 'Post-workout', log: 'post'},
-  {id: 'D', name: 'Dinner', log: 'dinner'},
-  {id: 'E', name: 'Evening snack (optional)', log: 'snacks', optional: true},
+  {id: 'P', name: 'Pre-gym', log: 'pre'},
+  {id: 'D', name: 'Dinner (post-gym)', log: 'dinner'},
+  {id: 'S', name: 'Snack', log: 'snacks'},
 ];
+// Built from the foods Dylan eats. Weights: beef cooked, rice cooked, sweet potato and cream of rice as weighed before cooking.
 const MEALS = {
-  B1: {n: 'Oats & whey bowl', items: [['oats', 90], ['whey', 33], ['banana', 118], ['pb', 16], ['milk1', 244]], how: 'Microwave oats in water 2 min, stir in whey after, top with banana and PB. Milk on the side.'},
-  B2: {n: 'Bagel, eggs & whites', items: [['bagel', 105], ['egg', 100], ['ewhite', 120], ['jam', 20], ['banana', 118]], how: 'Scramble 2 eggs + whites (3 min). Toast bagel with jam.'},
-  B3: {n: 'Cereal, milk & Greek yogurt', items: [['cheerios', 70], ['milk1', 244], ['greek', 170], ['banana', 118]], quick: true, how: 'No cooking. Cereal with milk, yogurt and banana on the side.'},
-  B4: {n: 'Creamy rice & whey', items: [['cor', 80], ['whey', 33], ['banana', 118], ['pb', 16], ['skim', 244]], how: 'Cook cream of rice with water (2–3 min), stir in whey, top with banana and PB.'},
-  S1: {n: 'Greek yogurt bowl', items: [['greek', 227], ['blueb', 75], ['honey', 21], ['pb', 16]], quick: true},
-  S2: {n: 'PB & J + milk', items: [['bread', 54], ['pb', 16], ['jam', 20], ['skim', 244]], quick: true},
-  S3: {n: 'Banana oat shake', items: [['whey', 33], ['banana', 118], ['skim', 244], ['oats', 40]], quick: true, how: 'Blend everything 30 seconds.'},
-  S4: {n: 'Cottage cheese & berries', items: [['cottage', 226], ['straw', 150], ['honey', 14]], quick: true},
-  L1: {n: 'Chicken, rice & broccoli', items: [['chickc', 140], ['rice', 350], ['broc', 100], ['bbq', 30], ['oil', 5]], prep: true},
-  L2: {n: 'Ground beef rice bowl', items: [['beefc', 120], ['rice', 350], ['salsa', 60]], prep: true},
-  L3: {n: 'Turkey burritos', items: [['turkeyr', 150], ['tort', 98], ['rice', 200], ['salsa', 60]], prep: true},
-  L4: {n: 'Tuna pasta', items: [['tuna', 140], ['pasta', 330], ['oil', 7], ['broc', 100]], prep: true},
-  L5: {n: 'Tuna wraps (no cook)', items: [['tuna', 140], ['tort', 147], ['salsa', 60], ['banana', 118]], quick: true},
-  P1: {n: 'Bagel & jam', items: [['bagel', 105], ['jam', 25]], quick: true},
-  P2: {n: 'Cream of rice & banana', items: [['cor', 70], ['honey', 14], ['banana', 118]]},
-  P3: {n: 'Pretzels & Greek yogurt', items: [['pretz', 60], ['greek', 150], ['honey', 14]], quick: true},
-  P4: {n: 'English muffins & honey', items: [['emuffin', 114], ['honey', 21]], quick: true},
-  W1: {n: 'Whey & cereal', items: [['whey', 33], ['cheerios', 60], ['skim', 300]], quick: true},
-  W2: {n: 'Whey, oats & banana shake', items: [['whey', 33], ['oats', 50], ['banana', 118], ['skim', 300]], quick: true},
-  W3: {n: 'Recovery shake + bagel', items: [['whey', 33], ['skim', 300], ['bagel', 105]], quick: true},
-  D1: {n: 'Ground beef & potatoes', items: [['beefr', 200], ['potr', 450], ['broc', 100]], prep: true, how: 'Weights are raw. Brown beef, roast or microwave potatoes.'},
-  D2: {n: 'Chicken & sweet potato', items: [['chickc', 150], ['spotr', 450], ['oil', 10], ['broc', 100]], prep: true},
-  D3: {n: 'Chicken pasta', items: [['chickc', 150], ['pasta', 300], ['salsa', 60], ['oil', 5]], prep: true},
-  D4: {n: 'Beef & rice', items: [['beefr', 200], ['rice', 330], ['salsa', 60]], prep: true},
-  E1: {n: 'Yogurt & cereal', items: [['greek', 227], ['cheerios', 30], ['honey', 14]], quick: true},
-  E2: {n: 'Cereal & milk', items: [['cheerios', 60], ['skim', 300]], quick: true},
-  E3: {n: 'Cottage cheese & jam', items: [['cottage', 226], ['jam', 20]], quick: true},
+  B1: {n: 'Cheerios, milk & banana', items: [['cheerios', 100], ['milk1', 360], ['banana', 118]], quick: true},
+  B2: {n: 'Cheerios with whey milk & strawberries', items: [['cheerios', 100], ['milk1', 360], ['whey', 33], ['straw', 150]], quick: true, how: 'Shake the scoop of whey into the milk first, then pour over the cereal.'},
+  L1: {n: 'Beef, rice & avocado bowl', items: [['beefc', 170], ['rice', 450], ['avo', 50]], prep: true},
+  L2: {n: 'Beef, sweet potato & avocado', items: [['beefc', 170], ['spotr', 550], ['avo', 50]], prep: true},
+  P1: {n: 'Cream of rice, whey drizzle & blueberries', items: [['cor', 110], ['whey', 33], ['blueb', 100]], how: 'Cook the cream of rice with water (2–3 min). Mix the whey with a splash of water into a thick drizzle and pour it on top. Add berries.'},
+  P2: {n: 'Cream of rice, whey drizzle & banana', items: [['cor', 110], ['whey', 33], ['banana', 118]], how: 'Cook the cream of rice with water (2–3 min). Mix the whey with a splash of water into a thick drizzle and pour it on top. Slice the banana on.'},
+  D1: {n: 'Beef & sweet potato', items: [['beefc', 170], ['spotr', 600]], prep: true, how: 'Sweet potato weight is raw. Microwave whole 6–8 min or roast cubes at 425°F for 30 min.'},
+  D2: {n: 'Beef & rice', items: [['beefc', 170], ['rice', 450]], prep: true},
+  S1: {n: 'Apple & peanut butter', items: [['apple', 182], ['pb', 24]], quick: true},
+  S2: {n: 'Banana & peanut butter', items: [['banana', 118], ['pb', 24]], quick: true},
 };
-const DEFAULT_DAY = {B: 'B1', S: 'S2', L: 'L1', P: 'P1', W: 'W1', D: 'D1', E: null};
-const DAY_PRESETS = [
-  {B: 'B1', S: 'S2', L: 'L1', P: 'P1', W: 'W1', D: 'D1', E: null},
-  {B: 'B2', S: 'S1', L: 'L2', P: 'P2', W: 'W2', D: 'D2', E: null},
-  {B: 'B3', S: 'S3', L: 'L3', P: 'P3', W: 'W3', D: 'D3', E: null},
-  {B: 'B4', S: 'S4', L: 'L4', P: 'P4', W: 'W1', D: 'D4', E: 'E2'},
-];
+const DEFAULT_PICK = {B: 'B1', L: 'L1', P: 'P1', D: 'D1', S: 'S1'};
 const LOG_SLOTS = [['breakfast', 'Breakfast'], ['lunch', 'Lunch'], ['dinner', 'Dinner'], ['snacks', 'Snacks'], ['pre', 'Pre-workout'], ['post', 'Post-workout']];
 const WEEKDAYS = ['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun'];
 const GROCERY_CATS = ['Meat & protein', 'Dairy', 'Carbs & grains', 'Fruits & vegetables', 'Snacks & misc', 'Supplements'];
@@ -112,7 +90,7 @@ const GROCERY_CATS = ['Meat & protein', 'Dairy', 'Carbs & grains', 'Fruits & veg
 /* ---------- state ---------- */
 const N = {
   profile: {}, plan: null, grocery: {}, favs: [], food: {}, weights: {}, myfoods: [], meals: [],
-  date: null, sheet: null, planDay: 0, coachLog: [], edit: null, setup: null, wEdit: null,
+  date: null, sheet: null, mealSlot: null, coachLog: [], edit: null, setup: null, wEdit: null,
 };
 const r0 = x => Math.round(x || 0);
 const r1 = x => Math.round((x || 0) * 10) / 10;
@@ -228,7 +206,7 @@ function weeklyCheckin() {
   const under = t.kcal - intake.k;
   const fmtSig = (signal >= 0 ? '+' : '') + r1(signal) + ' lb/week';
   if (wk < 1.5 && signal > 1) { out.rec = {id: id('water'), kind: 'hold', title: 'Hold: first-week water gain', body: `You're up ${fmtSig}. In the first 1–2 weeks most of that is extra glycogen and water from the higher carbs, which is expected. Same targets this week; the real rate shows up after.`}; return out; }
-  if (under > 200 && signal < 0.4) { out.rec = {id: id('eat'), kind: 'eat', title: 'Hit your target before raising it', body: `Weight is moving ${fmtSig}, but you averaged ${r0(intake.k).toLocaleString()} kcal, ${r0(under)} under your ${t.kcal.toLocaleString()} target (${intake.days}/7 days logged). Eat the full target this week. The evening snack in your meal plan covers about 300 kcal.`}; return out; }
+  if (under > 200 && signal < 0.4) { out.rec = {id: id('eat'), kind: 'eat', title: 'Hit your target before raising it', body: `Weight is moving ${fmtSig}, but you averaged ${r0(intake.k).toLocaleString()} kcal, ${r0(under)} under your ${t.kcal.toLocaleString()} target (${intake.days}/7 days logged). Eat the full target this week. The snack in your meal plan (fruit and peanut butter) covers about 250 kcal.`}; return out; }
   let delta = 0, why = '';
   if (signal < 0) { delta = 250; why = `You lost ${r1(-signal)} lb/week on ${r0(intake.k).toLocaleString()} kcal, so your maintenance is higher than estimated.`; }
   else if (signal < 0.25) { delta = 150; why = `Only ${fmtSig} while averaging ${r0(intake.k).toLocaleString()} kcal. That's below the 0.5–0.75 lb/week lean-bulk range.`; }
@@ -262,11 +240,11 @@ function dailyAssessment() {
 /* words people use for the plan's ingredients (for "I have rice, eggs and bagels") */
 const KW = {rice: ['rice'], egg: ['egg'], bagel: ['bagel'], oats: ['oat'], cheerios: ['cereal', 'cheerio'], chick: ['chicken'], beef: ['beef', 'burger'], turkey: ['turkey'], tuna: ['tuna'], potr: ['potato'], spotr: ['sweet potato'],
   pasta: ['pasta', 'noodle', 'spaghetti'], bread: ['bread', 'toast'], milk: ['milk'], greek: ['yogurt', 'yoghurt'], cottage: ['cottage'], whey: ['whey', 'protein powder', 'protein shake', 'cbum'], banana: ['banana'],
-  berries: ['berries', 'blueberr', 'strawberr'], pb: ['peanut butter', 'pb'], tort: ['tortilla', 'wrap'], emuffin: ['english muffin'], pretz: ['pretzel'], cor: ['cream of rice', 'creamy rice'], broc: ['broccoli'], raisin: ['raisin']};
-const KEYBASE = {chickc: 'chick', chickr: 'chick', beefc: 'beef', beefr: 'beef', turkeyr: 'turkey', ewhite: 'egg', milk1: 'milk', skim: 'milk', blueb: 'berries', straw: 'berries'};
+  berries: ['berries', 'blueberr', 'strawberr'], pb: ['peanut butter', 'pb'], tort: ['tortilla', 'wrap'], emuffin: ['english muffin'], pretz: ['pretzel'], cor: ['cream of rice', 'creamy rice'], broc: ['broccoli'], raisin: ['raisin'], avo: ['avocado'], apple: ['apple']};
+const KEYBASE = {apple: 'apple', avo: 'avo', chickc: 'chick', chickr: 'chick', beefc: 'beef', beefr: 'beef', turkeyr: 'turkey', ewhite: 'egg', milk1: 'milk', skim: 'milk', blueb: 'berries', straw: 'berries'};
 /* combinations of two foods that land on a protein + carb amount */
-const PROT = ['chickc', 'beefc', 'tuna', 'ewhite', 'greek', 'whey', 'cottage'];
-const CARB = ['rice', 'potr', 'bagel', 'oats', 'cheerios', 'banana', 'cor', 'pasta', 'bread', 'pretz', 'spotr'];
+const PROT = ['whey', 'beefc', 'chickc', 'ewhite', 'greek', 'tuna', 'cottage'];
+const CARB = ['rice', 'spotr', 'cor', 'cheerios', 'banana', 'apple', 'potr', 'bagel', 'oats', 'pasta', 'bread', 'pretz'];
 function solvePair(P, C, maxFat) {
   const out = [];
   for (const a of PROT) for (const b of CARB) {
@@ -302,30 +280,30 @@ function coachAnswer(qRaw) {
     const sol = solvePair(P, C, null);
     return sol.length ? `Options that land on about ${C} g carbs and ${P} g protein (amounts are cooked weights for meat, rice and pasta):${comboHtml(sol)}` : `I couldn't build a clean two-food combo for that. Try a shake (1 scoop whey + 300 ml skim milk = 34 g P, 17 g C) plus a bagel (52 g C).`;
   }
-  if (want(/protein (left|remaining)|how much protein/)) return `${left.p > 0 ? `${r0(left.p)} g protein left today` : `You've hit protein (${r0(td.p)} g of ${t.p} g)`}. ${left.p > 0 ? `That's about ${r1(left.p / 25)} scoops of whey, or ${r0(left.p / 0.31)} g of cooked chicken.` : ''}`;
+  if (want(/protein (left|remaining)|how much protein/)) return `${left.p > 0 ? `${r0(left.p)} g protein left today` : `You've hit protein (${r0(td.p)} g of ${t.p} g)`}. ${left.p > 0 ? `That's about ${r1(left.p / 25)} scoops of whey, or ${r0(left.p / 0.289)} g of cooked ground beef.` : ''}`;
   if (want(/calories? (left|remaining)|how many calories|macros? (left|remaining)|what('s| is) left/)) return `Left today: ${V(r0(Math.max(0, left.k)).toLocaleString())} kcal, ${V(r0(Math.max(0, left.p)))} g protein, ${V(r0(Math.max(0, left.c)))} g carbs, ${V(r0(Math.max(0, left.f)))} g fat.`;
   if (want(/tonight|hit my macros|rest of (the )?day|what should i eat/)) {
-    if (left.k < 150) return `You're within ${r0(Math.max(0, left.k))} kcal of your target, so nothing big is needed. If you're hungry, have a Greek yogurt cup (about 100 kcal, 17 g protein).`;
+    if (left.k < 150) return `You're within ${r0(Math.max(0, left.k))} kcal of your target, so nothing big is needed. If you're hungry, have a piece of fruit.`;
     const sol = solvePair(Math.max(10, left.p), Math.max(20, left.c), Math.max(5, left.f));
     return `To close today out you need about ${V(r0(left.k))} kcal: ${V(r0(Math.max(0, left.p)))} g protein, ${V(r0(Math.max(0, left.c)))} g carbs, ${V(r0(Math.max(0, left.f)))} g fat. Easy ways to get there:${comboHtml(sol)}${left.f < 5 ? '<p class="dim small">You\'re nearly out of fat for today, so these stick to lean options.</p>' : ''}`;
   }
   if (want(/without (too much )?fat|low fat|less fat/)) {
     const sol = solvePair(Math.max(10, left.p), Math.max(30, left.c), Math.max(3, Math.min(left.f, 8)));
-    return `Lowest-fat ways to fill the remaining ${V(r0(Math.max(0, left.k)))} kcal:${comboHtml(sol)}<p class="dim small">Also near zero fat: cream of rice, bagels with jam, bananas, pretzels, skim milk, egg whites, nonfat Greek yogurt and whey.</p>`;
+    return `Lowest-fat ways to fill the remaining ${V(r0(Math.max(0, left.k)))} kcal:${comboHtml(sol)}<p class="dim small">Also near zero fat: cream of rice, rice, sweet potato, Cheerios, fruit and whey.</p>`;
   }
   if (want(/enough|eating enough|bulk(ing)? enough/)) {
     if (!avg) return 'Log a few full days of food first. I need at least 4 of the last 7 days to judge.';
     const ok = avg.k >= t.kcal * 0.93;
-    return `Last ${avg.days} logged days averaged ${V(r0(avg.k).toLocaleString())} kcal against your ${V(t.kcal.toLocaleString())} target (${r0(avg.k / t.kcal * 100)}%). ${ws.rate != null ? `Your weight trend is ${ws.rate >= 0 ? '+' : ''}${r1(ws.rate)} lb/week. ` : ''}${ok ? (ws.rate != null && ws.rate < 0.25 ? 'You are eating the target but the scale is flat, so the target itself is a bit low. See the recommendation on the Coach page.' : 'Yes, you\'re eating enough for a lean bulk.') : 'Not quite. Close the gap with the evening snack (about 300 kcal) before we raise anything.'}`;
+    return `Last ${avg.days} logged days averaged ${V(r0(avg.k).toLocaleString())} kcal against your ${V(t.kcal.toLocaleString())} target (${r0(avg.k / t.kcal * 100)}%). ${ws.rate != null ? `Your weight trend is ${ws.rate >= 0 ? '+' : ''}${r1(ws.rate)} lb/week. ` : ''}${ok ? (ws.rate != null && ws.rate < 0.25 ? 'You are eating the target but the scale is flat, so the target itself is a bit low. See the recommendation on the Coach page.' : 'Yes, you\'re eating enough for a lean bulk.') : 'Not quite. Eat every meal in the plan, including the snack, before we raise anything.'}`;
   }
   if (want(/pace|rate|gaining|right speed|too fast|too slow|on track/)) {
     if (ws.rate == null) return `I need about 10 days of morning weigh-ins to read a trend (${ws.series.length} so far). Weigh after the bathroom, before eating, same scale.`;
     return `Trend: ${V((ws.rate >= 0 ? '+' : '') + r1(ws.rate) + ' lb/week')} (smoothed over your last 3 weeks of weigh-ins). Target is 0.5–0.75 lb/week. ${ws.rate < 0.4 ? 'That\'s slow; see the calorie recommendation on this page.' : ws.rate > 1 ? 'That\'s faster than lean gain, so expect some extra fat. Consider trimming 150 kcal.' : 'That\'s right in the lean-bulk sweet spot.'} ${ws.eta && ws.eta !== 'reached' ? `At this pace you reach ${N.profile.goalWeight} lb around ${fmtDate(ws.eta, {month: 'short', day: 'numeric', year: 'numeric'})}.` : ''}`;
   }
   if (want(/meal plan|change.*plan|plan.*change/)) {
-    const dt = planDayTotals(currentPlanDay(dayIndex(today())));
+    const dt = planDayTotals();
     const diff = dt.k - t.kcal;
-    return `Your plan for today totals ${V(r0(dt.k).toLocaleString())} kcal, ${V(r0(dt.p))} P / ${V(r0(dt.c))} C / ${V(r0(dt.f))} F vs target ${t.kcal.toLocaleString()} / ${t.p} / ${t.c} / ${t.f}. ${Math.abs(diff) < 150 ? 'It\'s within 150 kcal of target, so no change needed.' : diff < 0 ? `It's ${r0(-diff)} kcal short. Turn on the evening snack, or switch lunch to a bigger rice portion.` : `It's ${r0(diff)} kcal over. Drop the evening snack or use a lighter snack option.`} ${avg && avg.f > t.f + 10 ? 'Your logged fat runs high: swap whole eggs for egg whites and cooking oil for spray.' : ''}`;
+    return `Your plan for today totals ${V(r0(dt.k).toLocaleString())} kcal, ${V(r0(dt.p))} P / ${V(r0(dt.c))} C / ${V(r0(dt.f))} F vs target ${t.kcal.toLocaleString()} / ${t.p} / ${t.c} / ${t.f}. ${Math.abs(diff) < 150 ? 'It\'s within 150 kcal of target, so no change needed.' : diff < 0 ? `It's ${r0(-diff)} kcal short. Add a bigger rice or sweet potato portion at lunch or dinner.` : `It's ${r0(diff)} kcal over. Use a smaller rice or sweet potato portion.`} ${avg && avg.f > t.f + 10 ? 'Your logged fat runs high: go lighter on peanut butter and avocado, and drain the beef.' : ''}`;
   }
   if (want(/quick meal|ingredients|i have|got /)) {
     const have = Object.keys(KW).filter(k => KW[k].some(w => q.includes(w)));
@@ -339,9 +317,9 @@ function coachAnswer(qRaw) {
 }
 
 /* ---------- meal plan ---------- */
-const planDoc = () => N.plan || {same: true, days: Array.from({length: 7}, () => ({...DEFAULT_DAY})), swaps: {}};
-const dayIndex = d => (parseYmd(d).getDay() + 6) % 7;
-const currentPlanDay = i => { const p = planDoc(); return p.same ? p.days[0] : (p.days[i] || p.days[0]); };
+const planDoc = () => (N.plan && N.plan.v === 2 ? N.plan : {v: 2, pick: {...DEFAULT_PICK}, swaps: {}});
+const planPick = () => ({...DEFAULT_PICK, ...(planDoc().pick || {})});
+const planDayItems = () => SLOTS.map(s => planPick()[s.id]).filter(id => MEALS[id]);
 function mealItems(id) {
   const m = MEALS[id]; if (!m) return [];
   const sw = (planDoc().swaps || {});
@@ -349,35 +327,27 @@ function mealItems(id) {
     const alt = sw[id + ':' + i];
     if (!alt || !PF[alt]) return [k, g];
     const by = SWAP_BY[PF[k].grp] || 'g';
-    const g2 = by === 'g' ? g : Math.round(g * (PF[k].per[by] || 1) / (PF[alt].per[by] || 1) / 5) * 5;
+    let g2 = by === 'g' ? g : Math.round(g * (PF[k].per[by] || 1) / (PF[alt].per[by] || 1) / 5) * 5;
+    if (/^medium/.test(PF[alt].unit.l)) g2 = Math.max(1, Math.round(g2 / PF[alt].unit.g)) * PF[alt].unit.g;   // whole fruit
     return [alt, g2];
   });
 }
 function itemMacros(k, g) { const p = PF[k].per; return {k: p.k * g / 100, p: p.p * g / 100, c: p.c * g / 100, f: p.f * g / 100}; }
 function mealTotals(id) { const t = {k: 0, p: 0, c: 0, f: 0}; for (const [k, g] of mealItems(id)) { const m = itemMacros(k, g); t.k += m.k; t.p += m.p; t.c += m.c; t.f += m.f; } return t; }
-function planDayTotals(day) { const t = {k: 0, p: 0, c: 0, f: 0}; for (const s of SLOTS) { const id = day[s.id]; if (!id) continue; const m = mealTotals(id); t.k += m.k; t.p += m.p; t.c += m.c; t.f += m.f; } return t; }
+function planDayTotals() { const t = {k: 0, p: 0, c: 0, f: 0}; for (const id of planDayItems()) { const m = mealTotals(id); t.k += m.k; t.p += m.p; t.c += m.c; t.f += m.f; } return t; }
 function savePlan(p) { saveDoc('nutrition/plan', p); }
 function weekNeeds() {
-  // grams of each item to buy for the 7-day plan (cooked items converted to what you buy raw/dry)
-  const p = planDoc(), need = {};
-  for (let i = 0; i < 7; i++) {
-    const day = p.same ? p.days[0] : (p.days[i] || p.days[0]);
-    for (const s of SLOTS) {
-      const id = day[s.id]; if (!id) continue;
-      for (const [k, g] of mealItems(id)) {
-        const buy = PF[k].buy; const key = buy ? buy.key : k; const grams = buy ? g * buy.factor : g;
-        need[key] = (need[key] || 0) + grams;
-      }
-    }
+  // grams of each item to buy for 7 days of the plan (cooked items converted to what you buy raw/dry)
+  const need = {};
+  for (const id of planDayItems()) for (const [k, g] of mealItems(id)) {
+    const buy = PF[k].buy; const key = buy ? buy.key : k; const grams = (buy ? g * buy.factor : g) * 7;
+    need[key] = (need[key] || 0) + grams;
   }
   return need;
 }
-function prepNeeds(days) {
-  const p = planDoc(), need = {};
-  for (const i of days) {
-    const day = p.same ? p.days[0] : (p.days[i] || p.days[0]);
-    for (const s of SLOTS) { const id = day[s.id]; if (!id || !MEALS[id].prep) continue; for (const [k, g] of mealItems(id)) if (['chickc', 'beefc', 'beefr', 'turkeyr', 'rice', 'pasta', 'potr', 'spotr'].includes(k)) need[k] = (need[k] || 0) + g; }
-  }
+function prepNeeds(nDays) {
+  const need = {};
+  for (const id of planDayItems()) { if (!MEALS[id].prep) continue; for (const [k, g] of mealItems(id)) if (['chickc', 'beefc', 'beefr', 'turkeyr', 'rice', 'pasta', 'potr', 'spotr'].includes(k)) need[k] = (need[k] || 0) + g * nDays; }
   return need;
 }
 
@@ -527,7 +497,8 @@ function renderSheet() {
     q.addEventListener('keydown', e => { if (e.key === 'Enter') { e.preventDefault(); doSearch(true); } if (e.key === 'Escape') closeSheet(); });
     if (!s.food && s.tab === 'search') setTimeout(() => q.focus(), 40);
   }
-  const tabs = [['search', 'Search'], ['recent', 'Recent'], ['favs', 'Favorites'], ['mine', 'My foods'], ['meals', 'Meals'], ['plan', 'Plan foods'], ['scan', 'Scan'], ['quick', 'Quick add'], ['custom', 'Create']];
+  const tabs = s.build ? [['build', `Your meal (${s.build.items.length})`], ['search', 'Search'], ['scan', 'Scan'], ['recent', 'Recent'], ['favs', 'Favorites'], ['mine', 'My foods'], ['plan', 'Plan foods'], ['custom', 'Create']]
+    : [['search', 'Search'], ['recent', 'Recent'], ['favs', 'Favorites'], ['mine', 'My foods'], ['meals', 'Meals'], ['plan', 'Plan foods'], ['scan', 'Scan'], ['quick', 'Quick add'], ['custom', 'Create']];
   $('#ftabs').innerHTML = tabs.map(([k, l]) => `<button data-n="tab" data-v="${k}" aria-pressed="${s.tab === k && !s.food}">${l}</button>`).join('');
   $('#fbody').innerHTML = s.food ? foodDetail() : sheetBody();
   if (s.tab === 'scan' && !s.food) setTimeout(startScan, 50); else stopScan();
@@ -539,8 +510,21 @@ function foodRow(f, extra = '') {
 }
 let searchT = null, searchSeq = 0;
 const remoteCache = new Map();
+function builderBody() {
+  const b = N.sheet.build, tot = sumEntries(b.items);
+  return `<div class="formgrid builder">
+    <label class="eyebrow" for="bname">Meal name</label><input class="field" id="bname" data-nb="bname" value="${esc(b.name || '')}" placeholder="e.g. Chipotle bowl, Dining hall breakfast">
+    ${b.items.length ? `<div class="bitems">${b.items.map((it, i) => { const m = entryMacros(it); return `<div class="bitem"><button class="pi" data-n="bedit" data-i="${i}"><span class="fe-n">${esc(it.name)}${it.brand ? ` <span class="dim">· ${esc(it.brand)}</span>` : ''}<span class="dim small">${V(qtyLabel(it))} · ${macroLine(m)}</span></span></button><button class="btn sm quiet" data-n="bdel" data-i="${i}" aria-label="Remove ${esc(it.name)}">✕</button></div>`; }).join('')}</div>
+      <div class="btot"><b>${V(r0(tot.k))} kcal</b><span class="dim small">${r0(tot.p)}P · ${r0(tot.c)}C · ${r0(tot.f)}F</span></div>`
+    : '<p class="dim small" style="margin:0">No foods yet. Search above or scan a barcode, set the amount, and tap “Add to meal”.</p>'}
+    <div class="row"><button class="btn" data-n="tab" data-v="search" style="flex:1">+ Search a food</button><button class="btn" data-n="tab" data-v="scan" style="flex:1">Scan barcode</button></div>
+    <button class="btn primary block" data-n="bsave">${b.id ? 'Save changes' : 'Save meal'}</button>
+    ${b.id ? `<button class="btn sm quiet ${S.confirm === 'bdelmeal' ? 'armed' : ''}" data-n="bdelmeal">${S.confirm === 'bdelmeal' ? 'Tap again to delete this meal' : 'Delete this meal'}</button>` : ''}
+  </div>`;
+}
 function sheetBody() {
   const s = N.sheet;
+  if (s.tab === 'build' && s.build) return builderBody();
   if (s.tab === 'search') {
     if (!s.q || s.q.trim().length < 2) {
       const rec = recentFoods(8);
@@ -562,7 +546,7 @@ function sheetBody() {
   if (s.tab === 'favs') return N.favs.length ? N.favs.map(f => { N._pool[f.id] = f; return foodRow(f); }).join('') : '<p class="dim" style="padding:12px">Tap ☆ on any food to keep it here.</p>';
   if (s.tab === 'mine') return (N.myfoods.length ? N.myfoods.map(f => { N._pool[f.id] = f; return foodRow(f); }).join('') : '<p class="dim" style="padding:12px">Foods you create show up here.</p>') + `<div style="padding:8px"><button class="btn sm" data-n="tab" data-v="custom">+ Create a food</button></div>`;
   if (s.tab === 'plan') return Object.keys(PF).filter(k => !PF[k].buy || true).map(k => { const f = planFoodObj(k); N._pool[f.id] = f; return foodRow(f); }).join('');
-  if (s.tab === 'meals') return N.meals.length ? N.meals.map(m => `<div class="mealrow"><div><b>${esc(m.name)}</b><div class="dim small">${macroLine(sumEntries(m.items))} · ${m.items.length} items</div></div><div class="row" style="gap:6px;flex-wrap:nowrap"><button class="btn sm primary" data-n="logmeal" data-id="${m.id}">Log</button><button class="btn sm quiet ${S.confirm === 'mdel-' + m.id ? 'armed' : ''}" data-n="delmeal" data-id="${m.id}">${S.confirm === 'mdel-' + m.id ? 'Delete?' : '✕'}</button></div></div>`).join('') : '<p class="dim" style="padding:12px">Log a meal, then tap “Save as meal” on that meal in your food log to reuse it with one tap.</p>';
+  if (s.tab === 'meals') return N.meals.length ? N.meals.map(m => `<div class="mealrow"><div><b>${esc(m.name)}</b><div class="dim small">${macroLine(sumEntries(m.items))} · ${m.items.length} items</div></div><div class="row" style="gap:6px;flex-wrap:nowrap"><button class="btn sm primary" data-n="logmeal" data-id="${m.id}">Log</button><button class="btn sm quiet ${S.confirm === 'mdel-' + m.id ? 'armed' : ''}" data-n="delmeal" data-id="${m.id}">${S.confirm === 'mdel-' + m.id ? 'Delete?' : '✕'}</button></div></div>`).join('') : '<p class="dim" style="padding:12px">Build meals under Meal plan → My meals, or tap “Save as meal” on a meal in your food log.</p>';
   if (s.tab === 'scan') return `<div class="scanwrap"><div id="scanner"></div><p class="dim small">Point the camera at the barcode. If the camera doesn’t start, type the number under the barcode:</p>
     <div class="row"><input class="field" id="bcin" data-nb="bc" inputmode="numeric" placeholder="e.g. 016000275287" style="flex:1"><button class="btn primary" data-n="bclookup">Look up</button></div>${s.scanMsg ? `<p class="small" style="color:var(--val)">${esc(s.scanMsg)}</p>` : ''}</div>`;
   if (s.tab === 'quick') return `<div class="formgrid">
@@ -591,9 +575,9 @@ function foodDetail() {
     <div><div class="fd-n">${esc(f.name)}</div><div class="dim small">${f.brand ? esc(f.brand) + ' · ' : ''}${SRC_LABEL[f.src] || ''} · per 100 g: ${macroLine(f.per)}</div>${f.note ? `<p class="dim small" style="margin:6px 0 0">${esc(f.note)}</p>` : ''}${s.detailLoading ? '<p class="dim small" style="margin:6px 0 0">Loading cup and piece sizes…</p>' : ''}</div>
     <div class="qtyrow"><input class="num" id="fqty" inputmode="decimal" data-nb="qty" value="${esc(s.qty)}" aria-label="Amount"><select class="sel" data-nb="unit" aria-label="Unit">${units.map(x => `<option value="${x.k}" ${x.k === u.k ? 'selected' : ''}>${esc(x.l)}</option>`).join('')}</select></div>
     <div class="fd-mac" id="fdmac">${fdMac(m, g)}</div>
-    <label class="eyebrow">Meal</label>${slotSelect(s.slot)}
-    <button class="btn primary block" data-n="addfood">${s.editIndex != null ? 'Save changes' : 'Add to log'}</button>
-    ${s.editIndex != null ? `<div class="row"><button class="btn sm quiet" data-n="dupe">Duplicate</button><span class="spacer"></span><button class="btn sm quiet ${S.confirm === 'fdel' ? 'armed' : ''}" data-n="fdel">${S.confirm === 'fdel' ? 'Tap again to delete' : 'Delete entry'}</button></div>` : ''}
+    ${s.build ? '' : `<label class="eyebrow">Meal</label>${slotSelect(s.slot)}`}
+    <button class="btn primary block" data-n="addfood">${s.build ? (s.buildEdit != null ? 'Update in meal' : 'Add to meal') : s.editIndex != null ? 'Save changes' : 'Add to log'}</button>
+    ${s.editIndex != null && !s.build ? `<div class="row"><button class="btn sm quiet" data-n="dupe">Duplicate</button><span class="spacer"></span><button class="btn sm quiet ${S.confirm === 'fdel' ? 'armed' : ''}" data-n="fdel">${S.confirm === 'fdel' ? 'Tap again to delete' : 'Delete entry'}</button></div>` : ''}
   </div>`;
 }
 const fdMac = (m, g) => `<div><b>${V(r0(m.k))}</b><span>kcal</span></div><div><b>${V(r1(m.p))}</b><span>protein</span></div><div><b>${V(r1(m.c))}</b><span>carbs</span></div><div><b>${V(r1(m.f))}</b><span>fat</span></div><div class="dim small" style="grid-column:1/-1">${r1(g)} g</div>`;
@@ -659,8 +643,14 @@ function snapshotFood(f) { return {id: f.id, name: f.name, brand: f.brand || nul
 function addFoodFromSheet() {
   const s = N.sheet, f = s.food, units = unitsFor(f), u = units.find(x => x.k === s.unit) || units[0];
   const qty = num(s.qty); if (!qty) { toast('Enter an amount'); return; }
-  const d = N.date || today(), list = dayEntries(d).slice();
   const e = {id: uid(), slot: s.slot, name: f.name, brand: f.brand || null, qty, unit: u.k, g: Math.round(qty * u.g * 10) / 10, per: f.per, units: units.map(x => ({k: x.k, l: x.l, g: x.g})), food: snapshotFood(f), t: Date.now()};
+  if (s.build) {
+    const {id, t, slot, ...item} = e;
+    if (s.buildEdit != null) s.build.items[s.buildEdit] = item; else s.build.items.push(item);
+    toast(`${s.buildEdit != null ? 'Updated' : 'Added'} ${f.name.length > 28 ? f.name.slice(0, 28) + '…' : f.name}`);
+    s.food = null; s.buildEdit = null; s.tab = 'build'; s.q = ''; const q = $('#fq'); if (q) q.value = ''; renderSheet(); return;
+  }
+  const d = N.date || today(), list = dayEntries(d).slice();
   if (s.editIndex != null) { e.id = list[s.editIndex].id; e.t = list[s.editIndex].t; list[s.editIndex] = e; } else list.push(e);
   saveDay(d, list);
   toast(`${s.editIndex != null ? 'Updated' : 'Added'} ${f.name.length > 28 ? f.name.slice(0, 28) + '…' : f.name}: ${r0(entryMacros(e).k)} kcal`);
@@ -808,59 +798,64 @@ function saveWeight(d, v) {
 }
 
 /* ---------- view: meal plan ---------- */
+const SHORT = {beefc: 'Ground beef 93/7', whey: 'Whey (CBUM)', cor: 'Cream of rice', spotr: 'Sweet potato', avo: 'Avocado', milk1: '1% milk', skim: 'Skim milk', banana: 'Banana', apple: 'Apple', blueb: 'Blueberries', straw: 'Strawberries', rice: 'White rice', pb: 'Peanut butter', cheerios: 'Cheerios'};
+const shortName = k => SHORT[k] || PF[k].n.replace(/ \((cooked|raw|dry)\)$/, '');
+function mealName(id) {
+  const m = MEALS[id], sw = planDoc().swaps || {};
+  if (!m.items.some((_, i) => sw[id + ':' + i])) return m.n;
+  const ns = mealItems(id).map(([k]) => shortName(k).replace(/ \(.+\)$/, '').replace(/ 93\/7$/, '')).map((x, i) => i ? x.toLowerCase().replace(/^cbum/, 'CBUM') : x);
+  return ns.length > 1 ? ns.slice(0, -1).join(', ') + ' & ' + ns[ns.length - 1] : ns[0];
+}
+const MY_FOODS = ['cheerios', 'milk1', 'skim', 'banana', 'straw', 'blueb', 'apple', 'beefc', 'rice', 'spotr', 'avo', 'cor', 'whey', 'pb'];
+const household = (k, g) => { const f = PF[k], n = g / f.unit.g; return n >= 0.2 && n <= 12 ? ` · ${r1(n)} ${f.unit.l}` : ''; };
+function planMealCard(s, id) {
+  const m = MEALS[id], opts = Object.keys(MEALS).filter(k => k[0] === s.id), items = mealItems(id), tot = mealTotals(id);
+  const swaps = items.map(([k, g], ii) => {
+    const orig = m.items[ii][0], alts = MY_FOODS.filter(x => x !== k && PF[x].grp === PF[orig].grp);
+    if (!alts.length && orig === k) return '';
+    return `<label class="swaprow"><span>${esc(shortName(k))}</span><select class="sel sm" data-nb="swap" data-key="${id}:${ii}" aria-label="Swap ${esc(PF[k].n)}"><option value="">Keep</option>${orig !== k ? `<option value="__reset">${esc(shortName(orig))} (original)</option>` : ''}${alts.filter(x => x !== orig).map(x => `<option value="${x}">${esc(shortName(x))}</option>`).join('')}</select></label>`;
+  }).join('');
+  return `<section class="card pmeal" data-pslot="${s.id}">
+    <div class="row pm-h"><div style="flex:1;min-width:0"><div class="eyebrow">${s.name}</div><h2 class="h2">${esc(mealName(id))}</h2></div><button class="btn sm primary" data-n="logplan" data-v="${id}" data-slot="${s.log}">Log</button></div>
+    <div class="pm-items">${items.map(([k, g]) => `<div><span>${esc(shortName(k))}</span><span class="dim">${V(r0(g) + ' g')}${PF[k].buy || k === 'spotr' || k === 'cor' ? `<span class="small"> ${k === 'cor' ? 'dry' : k === 'spotr' ? 'raw' : 'cooked'}</span>` : ''}${household(k, g)}</span></div>`).join('')}</div>
+    <div class="dim small">${macroLine(tot)}</div>
+    ${opts.length > 1 || swaps ? `<details class="pm-more"><summary class="dim small">Switch or swap foods</summary>
+      ${opts.length > 1 ? `<div class="gchips plain">${opts.map(k => `<button data-n="pickmeal" data-slot="${s.id}" data-v="${k}" aria-pressed="${id === k}">${esc(MEALS[k].n)}</button>`).join('')}</div>` : ''}
+      ${swaps ? `<div class="swaps">${swaps}</div>` : ''}
+      ${m.how ? `<p class="dim small" style="margin:0">${esc(m.how)}</p>` : ''}
+    </details>` : ''}
+  </section>`;
+}
+function openDetails(slot) { const d = document.querySelector(`[data-pslot="${slot}"] details`); if (d) d.open = true; }
 function viewPlan() {
-  const p = planDoc(), t = targets(), i = p.same ? 0 : N.planDay, day = p.same ? p.days[0] : p.days[i];
-  const dt = planDayTotals(day);
-  const diff = t ? dt.k - t.kcal : 0;
+  const t = targets(), dt = planDayTotals(), pick = planPick();
   let html = `<div class="narrow">
     <div><div class="eyebrow">Meal plan</div><h1 class="page-h">What to eat</h1></div>
-    ${t ? `<section class="card tstrip"><div class="tgrid">
-      ${[['Calories', dt.k, t.kcal, ''], ['Protein', dt.p, t.p, ' g'], ['Carbs', dt.c, t.c, ' g'], ['Fat', dt.f, t.f, ' g']].map(([l, v, tg, u]) => `<div><span class="eyebrow">${l}</span><b>${r0(v).toLocaleString()}${u}</b><span class="dim small">target ${tg.toLocaleString()}${u} · ${v - tg >= 0 ? '+' : ''}${r0(v - tg)}</span></div>`).join('')}
-    </div>${Math.abs(diff) > 200 ? `<p class="small" style="margin:0;color:var(--red-hi)">${diff < 0 ? `This day is ${r0(-diff)} kcal under target. Add the evening snack or pick a bigger option below.` : `This day is ${r0(diff)} kcal over target. Drop the evening snack or pick a lighter option.`}</p>` : '<p class="dim small" style="margin:0">Within 200 kcal of your target. Every option in a slot is built to be close, so swap freely.</p>'}</section>` : `<div class="banner">Set up your bulk under Weight so the plan can be checked against your targets.</div>`}
-    <div class="row">
-      <div class="seg" role="group" aria-label="Plan mode"><button data-n="plansame" data-v="1" aria-pressed="${p.same}">Same every day</button><button data-n="plansame" data-v="0" aria-pressed="${!p.same}">Different by day</button></div>
-      <span class="spacer"></span>
-      <label class="dim small" for="preset">Quick fill</label><select class="sel" id="preset" data-nb="preset"><option value="">Choose a full day…</option>${DAY_PRESETS.map((d, k) => `<option value="${k}">Day ${String.fromCharCode(65 + k)}: ${MEALS[d.B].n.split(' ')[0]}, ${MEALS[d.L].n.split(',')[0]}, ${MEALS[d.D].n.split(' &')[0]}</option>`).join('')}</select>
-    </div>
-    ${p.same ? '' : `<div class="seg wdays" role="group" aria-label="Day">${WEEKDAYS.map((w, k) => `<button data-n="planday" data-v="${k}" aria-pressed="${k === i}">${w}</button>`).join('')}</div>`}`;
-  for (const s of SLOTS) {
-    const sel = day[s.id], opts = Object.keys(MEALS).filter(k => k[0] === s.id);
-    html += `<section class="card pslot">
-      <div class="row"><h2 class="h2">${s.name}</h2><span class="spacer"></span>${sel ? `<span class="dim small">${macroLine(mealTotals(sel))}</span>` : ''}</div>
-      <div class="gchips plain">${s.optional ? `<button data-n="pickmeal" data-slot="${s.id}" data-v="" aria-pressed="${!sel}">None</button>` : ''}${opts.map(k => `<button data-n="pickmeal" data-slot="${s.id}" data-v="${k}" aria-pressed="${sel === k}">${esc(MEALS[k].n)}${MEALS[k].quick ? ' ⚡' : ''}</button>`).join('')}</div>
-      ${sel ? `<div class="ings">${mealItems(sel).map(([k, g], ii) => { const mm = itemMacros(k, g), f = PF[k], alts = Object.keys(PF).filter(x => PF[x].grp === f.grp && PF[x].grp && x !== k && !(PF[x].grp === 'meatr' && f.grp === 'meatc'));
-          const orig = MEALS[sel].items[ii][0];
-          return `<div class="ing"><span class="ing-n">${esc(f.n)}<span class="dim small">${V(r0(g) + ' g')} · ${r1(g / f.unit.g)} ${esc(f.unit.l)}</span></span><span class="dim small ing-m">${r0(mm.k)} kcal · ${r0(mm.p)}P ${r0(mm.c)}C ${r0(mm.f)}F</span>
-            ${alts.length || orig !== k ? `<select class="sel sm" data-nb="swap" data-key="${sel}:${ii}" aria-label="Swap ${esc(f.n)}"><option value="">Swap…</option>${orig !== k ? `<option value="__reset">↺ ${esc(PF[orig].n)}</option>` : ''}${[orig, ...alts].filter((x, j, a) => x !== k && a.indexOf(x) === j && PF[x].grp === PF[orig].grp).map(x => `<option value="${x}">${esc(PF[x].n)}</option>`).join('')}</select>` : ''}</div>`; }).join('')}</div>
-        ${MEALS[sel].how ? `<p class="dim small" style="margin:0">${esc(MEALS[sel].how)}</p>` : ''}
-        <div class="row"><button class="btn sm" data-n="logplan" data-v="${sel}" data-slot="${s.log}">Log this to today</button></div>` : ''}
-    </section>`;
-  }
-  // meal prep
-  const sunNeeds = prepNeeds([6, 0, 1]), wedNeeds = prepNeeds([2, 3, 4, 5]);
-  const prepLine = need => Object.entries(need).map(([k, g]) => { const f = PF[k]; const raw = f.buy ? g * f.buy.factor : g; const rk = f.buy ? f.buy.key : k;
-    const extra = rk === 'riceDry' ? ` (${r1(raw / 185)} cups dry)` : rk === 'pastaDry' ? ` (${r1(raw / 28.35)} oz dry)` : ['chickr', 'beefr', 'turkeyr', 'potr', 'spotr'].includes(rk) ? ` (${r1(raw / 453.6)} lb)` : '';
-    return `<div><span>${esc(PF[rk].n)}</span>${V(fmtG(raw) + extra)}</div>`; }).join('') || '<div><span class="dim">Nothing to batch-cook for these days.</span></div>';
+    <section class="card pday"><div class="pday-row">${[['kcal', dt.k, t && t.kcal], ['protein', dt.p, t && t.p], ['carbs', dt.c, t && t.c], ['fat', dt.f, t && t.f]].map(([l, v, tg]) => `<div><b>${r0(v).toLocaleString()}${l === 'kcal' ? '' : 'g'}</b><span class="dim small">${l}${tg ? ` · goal ${tg.toLocaleString()}` : ''}</span></div>`).join('')}</div>
+      <p class="dim small" style="margin:0">${t ? 'The whole day below adds up to your targets. Tap Log after you eat each meal.' : 'Set up your bulk under Weight so this can be checked against your targets.'}</p></section>`;
+  for (const s of SLOTS) html += planMealCard(s, pick[s.id]);
+  // my meals
+  const logTo = N.mealSlot || suggestSlot();
   html += `<section class="card">
-    <h2 class="h2">Meal prep</h2>
-    <p class="dim small" style="margin:0">Two short cook sessions cover the week. Amounts are what to cook (raw/dry), calculated from your plan.</p>
-    <div class="prep"><div><b class="ptitle">Sunday · covers Sun–Tue</b><div class="lastex">${prepLine(sunNeeds)}</div></div><div><b class="ptitle">Wednesday · covers Wed–Sat</b><div class="lastex">${prepLine(wedNeeds)}</div></div></div>
+    <div class="row"><h2 class="h2" style="flex:1">My meals</h2><button class="btn sm primary" data-n="build">+ Build a meal</button></div>
+    <p class="dim small" style="margin:0">For anything outside the plan: search or scan the foods once, save it, then log it with one tap.</p>
+    ${N.meals.length ? `<div class="row" style="gap:8px"><span class="dim small">Log to</span>${slotSelect(logTo, 'mslot').replace('data-nb="slot"', 'data-nb="mslot"')}</div>
+      <div class="mymeals">${N.meals.slice().sort((a, b) => a.name.localeCompare(b.name)).map(m => `<div class="mealrow"><div style="min-width:0"><b>${esc(m.name)}</b><div class="dim small">${macroLine(sumEntries(m.items))} · ${m.items.length} item${m.items.length === 1 ? '' : 's'}</div></div>
+        <div class="row" style="gap:6px;flex-wrap:nowrap"><button class="btn sm primary" data-n="logmymeal" data-id="${m.id}">Log</button><button class="btn sm quiet" data-n="editmeal" data-id="${m.id}">Edit</button></div></div>`).join('')}</div>` : ''}
+  </section>`;
+  // prep, folded away
+  const prepLine = need => Object.entries(need).map(([k, g]) => { const f = PF[k]; const raw = f.buy ? g * f.buy.factor : g; const rk = f.buy ? f.buy.key : k;
+    const extra = rk === 'riceDry' ? ` (${r1(raw / 185)} cups dry)` : ['beefr', 'spotr', 'chickr', 'potr', 'turkeyr'].includes(rk) ? ` (${r1(raw / 453.6)} lb)` : '';
+    return `<div><span>${esc(PF[rk].n)}</span>${V(fmtG(raw) + extra)}</div>`; }).join('') || '<div><span class="dim">Nothing to batch-cook.</span></div>';
+  html += `<details class="card pm-prep"><summary class="h2">Meal prep</summary>
+    <p class="dim small">Cook twice a week so nothing sits in the fridge more than 4 days. Amounts are raw beef, dry rice and raw sweet potato.</p>
+    <div class="prep"><div><b class="ptitle">Sunday · for Sun–Tue</b><div class="lastex">${prepLine(prepNeeds(3))}</div></div><div><b class="ptitle">Wednesday · for Wed–Sat</b><div class="lastex">${prepLine(prepNeeds(4))}</div></div></div>
     <ul class="tips">
-      <li><b>Chicken:</b> season, bake at 425°F for 20–25 min to 165°F inside. Weigh cooked portions into containers.</li>
-      <li><b>Ground beef / turkey:</b> brown in one big pan (10 min) to 160°F (turkey 165°F), drain, portion.</li>
-      <li><b>Rice:</b> rice cooker or stovetop, 1 cup dry ≈ 3 cups cooked. Cool it spread out on a tray and refrigerate within 2 hours.</li>
-      <li><b>Potatoes:</b> cube and roast at 425°F for 30–35 min, or microwave whole 5–8 min.</li>
-    </ul>
-    <h2 class="h2" style="font-size:18px">Storage</h2>
-    <div class="lastex">
-      <div><span>Cooked chicken, beef, turkey</span><span class="val">3–4 days fridge · 2–3 months freezer</span></div>
-      <div><span>Cooked rice, pasta, potatoes</span><span class="val">3–4 days fridge · freeze extras</span></div>
-      <div><span>Hard-boiled eggs</span><span class="val">1 week fridge</span></div>
-    </div>
-    <p class="dim small" style="margin:0">That's why prep is split in two: nothing sits longer than 4 days. Thaw frozen portions overnight in the fridge.</p>
-    <h2 class="h2" style="font-size:18px">Short on time? ⚡ No-cook options</h2>
-    <div class="lastex">${Object.entries(MEALS).filter(([, m]) => m.quick).map(([k, m]) => `<div><span>${esc(m.n)}</span>${V(macroLine(mealTotals(k)).replace(/<[^>]+>/g, ''))}</div>`).join('')}</div>
-  </section></div>`;
+      <li><b>Beef:</b> brown it all in one big pan (about 10 min) to 160°F, drain, then weigh into containers.</li>
+      <li><b>Rice:</b> 1 cup dry makes about 3 cups cooked. Spread it out to cool and refrigerate within 2 hours.</li>
+      <li><b>Sweet potatoes:</b> roast cubes at 425°F for 30 min, or microwave whole 6–8 min.</li>
+      <li><b>Storage:</b> cooked beef, rice and sweet potato keep 3–4 days in the fridge, or 2–3 months frozen.</li>
+    </ul></details></div>`;
   return html;
 }
 
@@ -948,7 +943,7 @@ document.addEventListener('click', e => {
   if (a === 'close' && !(e.target === el || el.tagName === 'BUTTON')) return;
   e.stopPropagation();
   if (S.menuOpen) { S.menuOpen = false; renderMenu(); }
-  if (!/^(fdel|wdel|delmeal)$/.test(a)) S.confirm = null;
+  if (!/^(fdel|wdel|delmeal|bdelmeal)$/.test(a)) S.confirm = null;
   const s = N.sheet;
   switch (a) {
     case 'go': go(el.dataset.v); break;
@@ -957,9 +952,9 @@ document.addEventListener('click', e => {
     case 'scan': openSheet({slot: el.dataset.slot, tab: 'scan'}); break;
     case 'quick': openSheet({slot: el.dataset.slot, tab: 'quick', qa: {}}); break;
     case 'custom': openSheet({tab: 'custom', cf: {}}); break;
-    case 'tab': s.tab = el.dataset.v; s.food = null; s.editIndex = null; if (s.tab === 'search') doSearch(); renderSheet(); break;
+    case 'tab': s.tab = el.dataset.v; s.food = null; s.editIndex = null; s.buildEdit = null; if (s.tab === 'search') doSearch(); renderSheet(); break;
     case 'pick': { const f = N._pool[el.dataset.id]; if (f) pickFood(f, f.lastQty, f.lastUnit); break; }
-    case 'back': s.food = null; s.editIndex = null; renderSheet(); break;
+    case 'back': s.food = null; s.editIndex = null; s.buildEdit = null; if (s.build && s.tab === 'build') s.tab = 'build'; renderSheet(); break;
     case 'fav': toggleFav(s.food); renderSheet(); break;
     case 'addfood': addFoodFromSheet(); break;
     case 'edit': {
@@ -997,14 +992,24 @@ document.addEventListener('click', e => {
     case 'copyprev': { const d = N.date || today(), list = dayEntries(d).slice(); for (const it of dayEntries(addDays(d, -1)).filter(x => x.slot === el.dataset.slot)) list.push({...clone(it), id: uid(), t: Date.now()}); saveDay(d, list); toast('Copied from yesterday'); render(); break; }
     case 'copyday': { const d = N.date || today(), list = dayEntries(addDays(d, -1)).map(it => ({...clone(it), id: uid(), t: Date.now()})); saveDay(d, list); toast('Copied all of yesterday'); render(); break; }
     case 'day': { const v = +el.dataset.v, cur = N.date || today(); N.date = v === 0 ? today() : addDays(cur, v) > today() ? today() : addDays(cur, v); render(); break; }
+    case 'build': openSheet({tab: 'build', build: {id: null, name: '', items: []}}); break;
+    case 'editmeal': { const m = N.meals.find(x => x.id === el.dataset.id); if (!m) break; openSheet({tab: 'build', build: {id: m.id, name: m.name, items: clone(m.items)}}); break; }
+    case 'bdel': s.build.items.splice(+el.dataset.i, 1); renderSheet(); break;
+    case 'bedit': { const it = s.build.items[+el.dataset.i]; if (!it) break; s.food = it.food || {id: 'item:' + el.dataset.i, name: it.name, brand: it.brand, per: it.per, serving_g: null, portions: null}; s.qty = String(it.qty); s.unit = it.unit; s.buildEdit = +el.dataset.i; renderSheet(); break; }
+    case 'bsave': {
+      const b = s.build, name = (b.name || '').trim();
+      if (!b.items.length) { toast('Add at least one food'); break; }
+      if (!name) { toast('Give the meal a name'); const i = $('#bname'); if (i) i.focus(); break; }
+      saveDoc('meals/' + (b.id || uid()), {name, items: b.items}); toast(`Saved “${name}”: ${r0(sumEntries(b.items).k)} kcal`); closeSheet(); render(); break;
+    }
+    case 'bdelmeal': if (S.confirm === 'bdelmeal') { saveDoc('meals/' + s.build.id, null); S.confirm = null; toast('Meal deleted'); closeSheet(); render(); } else { S.confirm = 'bdelmeal'; renderSheet(); } break;
+    case 'logmymeal': { const m = N.meals.find(x => x.id === el.dataset.id); if (!m) break; const slot = N.mealSlot || suggestSlot(), d = today(), list = dayEntries(d).slice(); for (const it of m.items) list.push({...clone(it), id: uid(), slot, t: Date.now()}); saveDay(d, list); toast(`Logged ${m.name} to ${LOG_SLOTS.find(x => x[0] === slot)[1]}`); render(); break; }
     case 'logplan': {
       const id = el.dataset.v, d = today(), list = dayEntries(d).slice();
       for (const [k, g] of mealItems(id)) { const f = planFoodObj(k); list.push({id: uid(), slot: el.dataset.slot, name: f.name, brand: null, qty: g, unit: 'g', g, per: f.per, units: unitsFor(f).map(x => ({k: x.k, l: x.l, g: x.g})), food: snapshotFood(f), t: Date.now()}); }
-      saveDay(d, list); toast(`Logged ${MEALS[id].n} (${r0(mealTotals(id).k)} kcal)`); render(); break;
+      saveDay(d, list); toast(`Logged ${mealName(id)} (${r0(mealTotals(id).k)} kcal)`); render(); break;
     }
-    case 'pickmeal': { const p = clone(planDoc()), i = p.same ? 0 : N.planDay; p.days[i][el.dataset.slot] = el.dataset.v || null; if (p.same) p.days = p.days.map(() => ({...p.days[0]})); savePlan(p); render(); break; }
-    case 'plansame': { const p = clone(planDoc()); p.same = el.dataset.v === '1'; if (p.same) p.days = p.days.map(() => ({...p.days[N.planDay] || p.days[0]})); savePlan(p); render(); break; }
-    case 'planday': N.planDay = +el.dataset.v; render(); break;
+    case 'pickmeal': { const p = clone(planDoc()); p.pick = {...planPick(), [el.dataset.slot]: el.dataset.v}; savePlan(p); N.plan = p; render(); openDetails(el.dataset.slot); break; }
     case 'grocheck': { const g = clone(N.grocery || {}); g.checked = g.checked || {}; g.checked[el.dataset.v] = !g.checked[el.dataset.v]; saveDoc('nutrition/grocery', g); render(); break; }
     case 'groreset': { const g = clone(N.grocery || {}); g.checked = {}; saveDoc('nutrition/grocery', g); toast('List reset for a new week'); render(); break; }
     case 'wsave': { const v = ($('#wtoday') || {}).value; if (saveWeight(today(), v)) { toast('Weight saved'); render(); } break; }
@@ -1042,8 +1047,9 @@ document.addEventListener('input', e => {
   else if (b.startsWith('setup.')) { setN(b, t.value); if (t.tagName === 'SELECT' || t.type === 'date') setTimeout(render, 0); }
   else if (b === 'date') { if (t.value) { N.date = t.value > today() ? today() : t.value; render(); } }
   else if (b === 'price') { const g = clone(N.grocery || {}); g.prices = g.prices || {}; g.prices[t.dataset.key] = t.value; N.grocery = g; clearTimeout(N._pt); N._pt = setTimeout(() => saveDoc('nutrition/grocery', g), 600); }
-  else if (b === 'swap') { const p = clone(planDoc()); p.swaps = p.swaps || {}; if (t.value === '__reset') delete p.swaps[t.dataset.key]; else if (t.value) p.swaps[t.dataset.key] = t.value; savePlan(p); render(); }
-  else if (b === 'preset') { if (t.value === '') return; const p = clone(planDoc()), d = DAY_PRESETS[+t.value]; if (p.same) p.days = p.days.map(() => ({...d})); else p.days[N.planDay] = {...d}; savePlan(p); render(); }
+  else if (b === 'swap') { const p = clone(planDoc()); p.swaps = p.swaps || {}; if (t.value === '__reset') delete p.swaps[t.dataset.key]; else if (t.value) p.swaps[t.dataset.key] = t.value; savePlan(p); N.plan = p; const slot = t.dataset.key[0]; setTimeout(() => { render(); openDetails(slot); }, 0); }
+  else if (b === 'mslot') N.mealSlot = t.value;
+  else if (b === 'bname') { if (s && s.build) s.build.name = t.value; }
   else if (b === 'wpastd') N.wPastD = t.value; else if (b === 'wpastv') N.wPastV = t.value;
 }, true);
 document.addEventListener('submit', e => { const f = e.target.closest('[data-nform]'); if (!f) return; e.preventDefault(); e.stopPropagation(); const i = $('#askin'); const q = i ? i.value : ''; ask(q); }, true);

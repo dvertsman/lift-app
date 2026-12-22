@@ -458,6 +458,36 @@ table.tbl td.r,table.tbl th.r{text-align:right}
 .combo{display:flex;flex-wrap:wrap;gap:6px;align-items:baseline;padding:8px 0;border-top:1px solid var(--line)}
 .combo span{color:var(--red-text)}
 details summary{cursor:pointer}
+/* simplified meal plan + meal builder */
+.pday-row{display:grid;grid-template-columns:repeat(4,1fr);gap:8px}
+.pday-row div{display:flex;flex-direction:column;gap:2px}
+.pday-row b{font-size:22px;font-variant-numeric:tabular-nums;color:var(--val)}
+@media (max-width:420px){.pday-row b{font-size:18px}}
+.pmeal{gap:8px}
+.pm-h{align-items:flex-start;flex-wrap:nowrap}
+.pm-h .h2{margin:2px 0 0;font-size:19px}
+.pm-items{display:flex;flex-direction:column;border-top:1px solid var(--line)}
+.pm-items div{display:flex;justify-content:space-between;gap:12px;padding:6px 0;border-bottom:1px solid var(--line);font-size:14px}
+.pm-items div span:first-child{color:var(--red-text);font-weight:600}
+.pm-items div span:last-child{text-align:right;font-variant-numeric:tabular-nums}
+.pm-more{display:flex;flex-direction:column;gap:8px}
+.pm-more[open]{padding-top:2px}
+.pm-more[open] > *:not(summary){margin-top:8px}
+.swaps{display:flex;flex-direction:column;gap:6px}
+.swaprow{display:flex;justify-content:space-between;align-items:center;gap:10px;font-size:14px;color:var(--red-text)}
+.swaprow .sel.sm{min-height:34px;padding:4px 8px;font-size:13px;max-width:60%}
+.pm-prep summary{list-style:none;margin:0}
+.pm-prep summary::-webkit-details-marker{display:none}
+.pm-prep summary::after{content:' ›';color:var(--red-dim)}
+.pm-prep[open] summary::after{content:' ⌄'}
+.pm-prep[open] > *:not(summary){margin-top:10px}
+.mymeals{display:flex;flex-direction:column;border-top:1px solid var(--line)}
+.mymeals .mealrow{padding:10px 0}
+.builder .bitems{display:flex;flex-direction:column;border-top:1px solid var(--line)}
+.bitem{display:flex;align-items:center;gap:6px;border-bottom:1px solid var(--line)}
+.bitem .pi{flex:1;min-width:0;display:flex;text-align:left;border:0;background:none;padding:9px 2px;color:var(--red-text);font:inherit;cursor:pointer}
+.btot{display:flex;justify-content:space-between;align-items:baseline;padding:4px 2px}
+.btot b{font-size:18px;color:var(--val)}
 .stats3 b{font-variant-numeric:tabular-nums}
 
 /* ---------- exercise picker ---------- */
@@ -509,9 +539,9 @@ details summary{cursor:pointer}
 <div id="tip" class="tip" hidden></div>
 <div id="toast" class="toast" hidden></div>
 
-<script src="config.js?v=5"></script>
+<script src="config.js?v=6"></script>
 <script src="vendor/supabase.js"></script>
-<script src="nutrition.js?v=5"></script>
-<script src="app.js?v=5"></script>
+<script src="nutrition.js?v=6"></script>
+<script src="app.js?v=6"></script>
 </body>
 </html>
