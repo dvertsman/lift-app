@@ -510,8 +510,11 @@ function renderSheet() {
 }
 const slotSelect = (cur, id = 'fslot') => `<select class="sel" id="${id}" data-nb="slot" aria-label="Meal">${LOG_SLOTS.map(([k, l]) => `<option value="${k}" ${cur === k ? 'selected' : ''}>${l}</option>`).join('')}</select>`;
 function foodRow(f, extra = '') {
-  return `<button class="pi frow" data-n="pick" data-id="${esc(f.id)}"><span class="fr-n">${esc(f.name)}${f.brand ? `<span class="dim small"> · ${esc(f.brand)}</span>` : ''}<span class="dim small fr-s">${SRC_LABEL[f.src] || f.src || ''}${f.serving_g ? ` · ${r0(f.per.k * f.serving_g / 100)} kcal per ${f.serving_label && f.serving_label.length < 28 ? esc(f.serving_label) : r0(f.serving_g) + ' g'}` : ''}${extra}</span></span>
-    <span class="fr-k">${V(r0(f.per.k))}<span class="dim small">kcal/100g</span></span></button>`;
+  const p0 = !f.serving_g && f.portions && f.portions[0] && f.portions[0].g ? f.portions[0] : null;
+  const sv = f.serving_g ? ` · ${r0(f.per.k * f.serving_g / 100)} kcal per ${f.serving_label && f.serving_label.length < 28 ? esc(f.serving_label) : r0(f.serving_g) + ' g'}` : p0 ? ` · ${r0(f.per.k * p0.g / 100)} kcal per ${esc(String(p0.label).replace(/ [\d.]+ oz$/, ''))}` : '';
+  const right = f.srvOnly ? `${V(r0(f.per.k * f.serving_g / 100))}<span class="dim small">kcal each</span>` : `${V(r0(f.per.k))}<span class="dim small">kcal/100g</span>`;
+  return `<button class="pi frow" data-n="pick" data-id="${esc(f.id)}"><span class="fr-n">${esc(f.name)}${f.brand ? `<span class="dim small"> · ${esc(f.brand)}</span>` : ''}<span class="dim small fr-s">${SRC_LABEL[f.src] || f.src || ''}${f.srvOnly ? '' : sv}${extra}</span></span>
+    <span class="fr-k">${right}</span></button>`;
 }
 const CHAINS = [['chipotle', 'Chipotle'], ['mcdonalds', 'McDonald’s'], ['taco bell', 'Taco Bell'], ['chick fil a', 'Chick-fil-A'], ['wendys', 'Wendy’s'], ['burger king', 'Burger King'], ['subway', 'Subway'], ['popeyes', 'Popeyes'], ['kfc', 'KFC'], ['pizza hut', 'Pizza Hut'], ['dominos', 'Domino’s'], ['papa johns', 'Papa John’s'], ['little caesars', 'Little Caesars'], ['applebees', 'Applebee’s'], ['olive garden', 'Olive Garden'], ['dennys', 'Denny’s']];
 let searchT = null, searchSeq = 0;
@@ -540,8 +543,11 @@ function sheetBody() {
     const local = s.results;
     let out = '';
     if (mine.length) out += `<div class="pg">My foods</div>` + mine.map(f => { N._pool[f.id] = f; return foodRow(f); }).join('');
-    if (local.length) out += `<div class="pg">Generic foods · USDA</div>` + local.map(foodRow).join('');
-    if (s.remote.length) out += `<div class="pg">Brands &amp; restaurants</div>` + s.remote.map(foodRow).join('');
+    const isRest = f => f.src === 'restaurant' || isOldChainItem(f);
+    const rest = local.filter(isRest), gen = local.filter(f => !isRest(f));
+    if (rest.length) out += `<div class="pg">Restaurants</div>` + rest.map(f => foodRow(f)).join('');
+    if (gen.length) out += `<div class="pg">Generic foods · USDA</div>` + gen.map(f => foodRow(f)).join('');
+    if (s.remote.length) out += `<div class="pg">Brands &amp; packaged foods</div>` + s.remote.map(f => foodRow(f)).join('');
     if (s.loading) out += `<p class="dim small" style="padding:10px">Searching brands…</p>`;
     if (s.err) out += `<p class="dim small" style="padding:10px">${esc(s.err)}</p>`;
     if (!out) out = `<p class="dim" style="padding:12px">No matches yet.</p>`;
